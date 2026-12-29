@@ -1,0 +1,5 @@
+// svg -> pdf (vector) and png. node print.mjs name:widthmm:heightmm ...
+import {createRequire} from 'module'; import path from 'path'; import {fileURLToPath,pathToFileURL} from 'url'; import fs from 'fs';
+const require=createRequire((process.env.NODE_LIBS||process.cwd())+'/package.json'); const {chromium}=require('playwright'); const O=path.join(path.dirname(fileURLToPath(import.meta.url)),'..','out');
+const b=await chromium.launch(); for(const a of process.argv.slice(2)){ const [n,w,h]=a.split(':'); const p=await b.newPage({viewport:{width:Math.round(w*4),height:Math.round(h*4)},deviceScaleFactor:1.5}); const svg=fs.readFileSync(`${O}/${n}.svg`,'utf8');
+ await p.setContent(`<style>@page{size:${w}mm ${h}mm;margin:0}*{margin:0}svg{display:block;width:100vw;height:auto}@media print{svg{width:${w}mm;height:${h-.05}mm}}</style>${svg}`); await p.screenshot({path:`${O}/${n}.png`}); await p.pdf({path:`${O}/${n}.pdf`,width:w+'mm',height:h+'mm',printBackground:true,pageRanges:'1'}); console.log(n,'ok'); await p.close(); } await b.close();
